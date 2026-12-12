@@ -34,6 +34,11 @@ label prologue:
     else:
         $ player_name = (renpy.input("What's your name, chef?", screen="name_entry", length=16) or "").strip() or "Rookie"
     $ player_name = player_name[:1].upper() + player_name[1:]
+    if _wa_autotest:
+        $ mc_look = renpy.random.choice(list(WA_LOOKS.keys()))
+    else:
+        $ mc_look = renpy.call_screen("closet")
+    $ bump(WA_LOOKS[mc_look]["stat"], 1)
     $ quick_menu = True
     play sound "audio/sfx/thwack.ogg"
     scene bg kitchen
@@ -46,6 +51,8 @@ label prologue:
     show sister happy at right
     with Dissolve(0.5)
     "My sister. Joyful as ever. My best friend."
+    $ _react = WA_LOOKS[mc_look]["react"]
+    s "[_react]"
     s "Come on, Rookie, let's get a move on."
     s "Instead of dazing off into space and catching flying ladles, let's get our head in the game."
     think "I'm so nervous about this exam. The day I've been waiting for has finally arrived."
@@ -95,6 +102,7 @@ label confident_false:
     scene bg kitchen with longdissolve
     show sister happy at right with dissolve
     mc "What are we working on first?"
+    s "Took you long enough. Let's get this show on the road. The exam isn't gonna prep itself."
     $ bump("bond_sister", 1)
     jump tutorial
 
@@ -129,12 +137,57 @@ label tutorial:
     show sister happy at right
     s "First step is to relax and remember that you have been ready."
     s "We just gotta do a little studying so the exam is a walk in the park."
-    s "Lunch time is coming soon, so let's make a chicken fajita quesadilla."
+    s "First rule: clean kitchen, clean conscience. You won't have to do this at the academy, but we aren't at the academy yet, are we?"
 
+    call minigame_steps("Kitchen Prep", "Every cook starts with a clean station. Wash the veggies and the chicken, sharpen the knife, and get everything where it belongs.", "Drag each item to its stations in order. The glowing outline shows where it goes next.", wa_kitchen_prep_steps())
+    $ _prep = _return
+    show sister happy at right
+    if _prep >= 60:
+        s "Nice. The Board of Health would actually eat here."
+        s "Barely."
+    else:
+        s "The Board of Health just shut us down in my head. We'll work on it."
+    s "Now pick what we're cooking. I'm getting hungry."
+
+label tutorial_pick:
+    window hide
+    if _wa_autotest:
+        $ _dish_pick = renpy.random.choice(["boil", "quesadilla"])
+    else:
+        $ _dish_pick = renpy.call_screen("dish_picker")
+    $ _pick = WA_TUTORIAL_DISHES[_dish_pick]
+    $ _pick_line = _pick["line"]
+    $ _pick_out = _pick["sold_out"]
+    show sister happy at right
+    s "[_pick_line]"
+    if not _pick["open"]:
+        s "[_pick_out]"
+        if _wa_autotest:
+            $ _dish_pick = "quesadilla"
+        jump tutorial_pick
+    s "Alright, let's dance."
+    jump tutorial_quesadilla
+
+label tutorial_quesadilla:
+    s "Fajita quesadilla, from scratch. That means tortillas first. The backbone of greatness."
+    call minigame_steps("Make Dough", "The backbone of greatness: tortillas. Add the dry ingredients, salt it, make a well, add water and oil, knead on the beat, then let it rest.", "Drag, tap, circle, and tap on the beat. Each step tells you what to do.", wa_make_dough_steps())
+    $ _dough = _return
+    show sister happy at right
+    if _dough < 40:
+        show expression Solid("#fffaf0") as flourpoof
+        with Dissolve(0.15)
+        hide flourpoof
+        with Dissolve(0.8)
+        s "Flour. Everywhere. You look like a powdered donut, Rookie."
+    else:
+        s "Look at that dough. Smooth. Elastic. You love to see it."
+
+    s "While that rests, prep the fillings."
     call minigame_knife([wa_onion(), wa_pepper(), wa_chicken()], seconds=11.0, title="Knife Skills")
     $ _knife = _return
+    show sister happy at right
     if _knife >= 70:
-        s "Look at those cuts. Somebody's been practicing behind my back."
+        s "Perfect cuts. Colonel who?"
     else:
         s "Chunky. Rustic. We'll call it a style choice."
 
@@ -144,11 +197,17 @@ label tutorial:
         ("Season the Chicken", ["Olive Oil", "Salt", "Pepper", "Garlic", "Onion Powder", "Chili", "Lime Juice", "Herbs", "MSG", "Paprika", "Brown Sugar", "Cayenne"], 2),
     ], bowl_fill="props/kam/chicken_cubes.png", title="Seasoning Sync")
     $ _season = _return
+    show sister happy at right
     if _season >= 70:
         s "Okay, I see you listening to the ancestors!"
     else:
         s "We flirt with heat. We don't double text like we had one too many martinis."
 
+    s "Dough's rested. Roll it out."
+    call minigame_steps("Roll Out Dough", "Stretch the dough into a tortilla. Up and down three times, then left and right three times. Stay on the rhythm for a perfect circle. Off beat and it gets lopsided.", "Swipe in the direction of the arrow, or use the arrow keys.", wa_roll_out_steps())
+    $ _roll = _return
+
+    show sister happy at right
     s "Stove on. Medium heat, Rookie. Don't go starting fires."
     call minigame_heat([
         ("Toast the Tortilla", "props/food_raw.png", "props/food_golden.png"),
@@ -156,14 +215,19 @@ label tutorial:
         ("Cook the Veg", "props/kam/pepper_strips.png", "props/kam/veg_cooked.png"),
     ], zone=0.28, wander=0.45, need=6.0, limit=18.0, title="Heat Control")
     $ _heat = _return
+    show sister happy at right
     if _heat >= 70:
         s "The sizzle of success. Sounds expensive."
     else:
         s "Toss it like your problems. Gracefully. And maybe a little less on fire."
 
-    $ tutorial_score = int((_knife + _season + _heat) / 3)
+    s "Last part. This is where quesadillas become legends."
+    call minigame_steps("Cheese Crust Perfection", "Layer the quesadilla, add the cheese, and seal it. Then watch the melt meter and flip at the golden line. Too early is soggy. Too late is burnt ego. Finish by cutting clean wedges.", "Drag, shake, then click or press Space to flip. Swipe across the middle to cut.", wa_cheese_crust_steps())
+    $ _crust = _return
+
+    $ tutorial_score = int((_prep + _dough + _knife + _season + _roll + _heat + _crust) / 7)
     if tutorial_score >= 85:
-        $ _comment = "Okay, chef! You're definitely ready."
+        $ _comment = "Mmm-mm-mm. The tortilla? Divine. The cheese? Criminally good. You did that."
         $ bump("bond_sister", 1)
     elif tutorial_score >= 60:
         $ _comment = "That's a real quesadilla. Clean it up a little and you're golden."
@@ -174,11 +238,12 @@ label tutorial:
     window hide
     call screen minigame_result("props/kam/quesadilla_plate.png", tutorial_score, _comment, judge="Sister")
     show sister happy at right
-    s "You're definitely ready."
-    s "And your ride is here. Don't forget me when you're too cool for school."
+    s "Reminds me of Mom. I'm so happy we did this together."
+    s "Thanks for the meal. I think you're gonna do great."
+    s "And your ride is here. It's time for you to head to campus. Don't forget me when you're too cool for school."
     mc "I'll miss you."
     show sister happy at right, bob
-    s "I'll be here. Always."
+    s "I love you! I'll be here. Always."
     s "Now go. Make them remember your name."
     stop music fadeout 2.0
     scene bg black with longdissolve

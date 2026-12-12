@@ -83,3 +83,34 @@ label test_journal:
     call chapter("Chapter Two", "The Music in the Hall")
     "After the card."
     return
+
+label test_prep:
+    scene bg kitchen
+    call minigame_steps("Kitchen Prep", "d", "c", wa_kitchen_prep_steps())
+    $ print("SCORE prep", _return)
+    "Prep score [_return]"
+    return
+label test_dough:
+    scene bg kitchen
+    call minigame_steps("Make Dough", "d", "c", wa_make_dough_steps())
+    $ print("SCORE dough", _return)
+    "Dough score [_return]"
+    return
+label test_roll:
+    scene bg kitchen
+    call minigame_steps("Roll Out Dough", "d", "c", wa_roll_out_steps())
+    $ print("SCORE roll", _return)
+    "Roll score [_return]"
+    return
+label test_crust:
+    scene bg kitchen
+    call minigame_steps("Cheese Crust Perfection", "d", "c", wa_cheese_crust_steps())
+    $ print("SCORE crust", _return)
+    "Crust score [_return]"
+    return
+label test_closet:
+    $ _r = renpy.call_screen("closet")
+    $ print("CLOSET", _r)
+    $ _r2 = renpy.call_screen("dish_picker")
+    $ print("PICK", _r2)
+    return

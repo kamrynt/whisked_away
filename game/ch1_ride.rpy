@@ -1,7 +1,7 @@
 ## Chapter One: the ride to the academy.
 
 label chapter_one:
-    call chapter("Chapter One", "The Ride In")
+    call chapter("Chapter One", "Move In")
     play music "audio/city_night.ogg" fadein 2.0
     scene bg car with longdissolve
     think "Wow. I'm heading to the academy. Why couldn't she come here with me?"

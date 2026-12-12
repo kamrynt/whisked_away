@@ -1,183 +1,248 @@
-﻿# The script of the game goes in this file.
+﻿## Whisked Away — Act One
+## A romantic visual novel and cooking simulator by Kamryn Tate.
+##
+## Story files:
+##   script.rpy        characters, stats, helpers, start
+##   ch0_kitchen.rpy   prologue in your sister's restaurant + tutorial cook
+##   ch1_ride.rpy      Chapter One: the ride to the academy, Zion
+##   ch2_dorm.rpy      Chapter Two: the music in the hall, JT and Destiny
+##   ch3_exam.rpy      Chapter Three: exam day
+##   ch4_class.rpy     Chapter Four: first day of class, the seafood boil
+##   epilogue.rpy      end of Act One, recap, endings
+##   minigames.rpy     knife skills, seasoning sync, heat control
 
-style white_text is text:
-    color "#ffffff"
+init python:
+    renpy.music.register_channel("sizzle", "sfx", loop=True)
+    renpy.music.register_channel("ambient", "sfx", loop=True)
 
-style example_button is default:
-    xpadding 10
-    ypadding 5
-    ymargin 7
-    hover_sound ""
-    activate_sound ""
+    def wa_name_box():
+        return Frame("gui/namebox.png", gui.namebox_borders, tile=gui.namebox_tile, xalign=gui.name_xalign)
 
-style example_button_text:
-    xalign 0.5
-    idle_color "#ffffff"
-    hover_color "#c0c0c0"
+    def char(name, **kw):
+        kw.setdefault("who_color", "#2a1408")
+        kw.setdefault("who_outlines", [])
+        return Character(name, **kw)
 
-style example_bar is default:
-    left_bar Frame ("bar full idle.png", 4,0)
-    hover_left_bar Frame ("bar full hover.png", 4,0)
-    right_bar Frame ("bar empty idle.png", 4,0)
-    hover_right_bar Frame ("bar empty hover.png", 4,0)
-    ysize 30
+## Characters ---------------------------------------------------------------
 
-# Declare characters used by this game. The color argument colorizes the
-# name of the character.
+define narrator = Character(None, what_color="#fff1de")
+define mc = char("[player_name]")
+define think = Character(None, what_italic=True, what_color="#ffd9b0", what_prefix="", what_suffix="")
+define s = char("Sister", image="sister")
+define dr = char("Driver")
+define z = char("Zion", image="zion")
+define de = char("Destiny", image="destiny")
+define jt = char("JT")
+define chef = char("Head Chef")
+define prof = char("Professor")
+define br = char("Bryson")
+define ang = char("Angie")
+define phone = char("Sister", what_prefix="{i}", what_suffix="{/i}")
 
-define e = Character("Eileen")
-define s = Character("Sister", color="#ffffff")
+## Sprites and backgrounds ----------------------------------------------------
 
-transform farright:
-    xalign 1.0
+image bg kitchen = "bg/kitchen.jpg"
+image bg bathroom = "bg/bathroom.jpg"
+image bg photo = "bg/photo_cg.jpg"
+image bg car = "bg/car_night.jpg"
+image bg campus = "bg/campus.jpg"
+image bg campus_night = Transform("bg/campus.jpg", matrixcolor=TintMatrix("#5b4a8a") * BrightnessMatrix(-0.12))
+image bg hallway = "bg/hallway.jpg"
+image bg hallway_night = Transform("bg/hallway.jpg", matrixcolor=TintMatrix("#8a6aa8") * BrightnessMatrix(-0.18))
+image bg classroom = "bg/classroom.jpg"
+image bg academy_kitchen = "bg/academy_kitchen.jpg"
+image bg teaching_kitchen = "bg/teaching_kitchen.jpg"
+image bg black = Solid("#140b07")
+
+image sister happy = "chars/sister happy.png"
+image destiny neutral = "chars/destiny neutral.png"
+image destiny glow:
+    "chars/destiny neutral.png"
+    matrixcolor TintMatrix("#ffffff") * BrightnessMatrix(0.0)
+    linear 0.6 matrixcolor TintMatrix("#dff4ff") * BrightnessMatrix(0.12)
+    linear 0.6 matrixcolor TintMatrix("#ffffff") * BrightnessMatrix(0.0)
+    repeat
+image destiny faded = Transform("chars/destiny neutral.png", alpha=0.35)
+image zion neutral = "chars/zion neutral.png"
+image zion flash:
+    "chars/zion neutral.png"
+    matrixcolor TintMatrix("#ffffff") * BrightnessMatrix(0.0)
+    linear 0.08 matrixcolor TintMatrix("#ffd36b") * BrightnessMatrix(0.35)
+    linear 0.4 matrixcolor TintMatrix("#ffffff") * BrightnessMatrix(0.0)
+
+transform char_pos(x=0.5):
+    xalign x
     yalign 1.0
+    ypos 1.06
+    yanchor 1.0
 
-define startgame = Dissolve(1.0)
+transform left:
+    xalign 0.15 yanchor 1.0 ypos 1.06
+transform center:
+    xalign 0.5 yanchor 1.0 ypos 1.06
+transform right:
+    xalign 0.85 yanchor 1.0 ypos 1.06
+transform farright:
+    xalign 0.98 yanchor 1.0 ypos 1.06
 
+transform bob:
+    yoffset 0
+    easein 0.12 yoffset -18
+    easeout 0.18 yoffset 0
 
-# The game starts here.
+transform slow_pan:
+    xalign 0.0
+    linear 30.0 xalign 1.0
+
+define flash = Fade(0.08, 0.0, 0.5, color="#fff1de")
+define goldflash = Fade(0.06, 0.0, 0.6, color="#ffd36b")
+define longdissolve = Dissolve(1.2)
+
+## Stats ------------------------------------------------------------------------
+
+default player_name = "Rookie"
+default love_destiny = 0
+default love_zion = 0
+default bond_jt = 0
+default bond_sister = 0
+default popularity = 0
+default respect = 0
+default badges = 0
+default strikes = 0
+default met_jt = False
+default met_destiny = False
+default went_out = None
+default late = False
+default exam_dish = None
+default tutorial_score = 0
+default exam_score = 0
+default first_cook_score = 0
+default sabotaged = False
+default zion_kissed = False
+default destiny_rejected = False
+default driver_route = None
+default heard_music = 0
+
+init python:
+    WA_STAT_LABELS = {
+        "love_destiny": ("Destiny", "#9fd6e8"),
+        "love_zion": ("Zion", "#ffcf5a"),
+        "bond_jt": ("JT", "#f2c14e"),
+        "bond_sister": ("Sister", "#ff9a62"),
+        "popularity": ("Popularity", "#ffb347"),
+        "respect": ("Respect", "#fff1de"),
+    }
+
+    def bump(stat, amount=1):
+        setattr(store, stat, getattr(store, stat) + amount)
+        label, color = WA_STAT_LABELS.get(stat, (stat, "#fff1de"))
+        if stat.startswith("love_"):
+            icon = "♥"
+        elif stat == "bond_jt" or stat == "bond_sister":
+            icon = "★"
+        else:
+            icon = "▲" if amount > 0 else "▼"
+        sign = "+" if amount > 0 else "−"
+        store._wa_pops.append(("{color=%s}%s %s{/color} %s%d" % (color, icon, label, sign, abs(amount)), renpy.get_game_runtime()))
+        renpy.show_screen("stat_pops")
+        renpy.restart_interaction()
+
+default _wa_pops = []
+
+screen stat_pops():
+    zorder 90
+    timer 0.25 repeat True action Function(_wa_trim_pops)
+    vbox:
+        xalign 0.98 ypos 30
+        spacing 10
+        for text, t0 in _wa_pops[-4:]:
+            frame at stat_pop_in:
+                background Frame(Solid("#2a1810e6"), 0, 0)
+                padding (26, 12)
+                text text font "fonts/Fredoka.ttf" size 32 bold True color "#fff1de"
+
+init python:
+    def _wa_trim_pops():
+        now = renpy.get_game_runtime()
+        keep = [p for p in store._wa_pops if now - p[1] < 2.8]
+        if len(keep) != len(store._wa_pops):
+            store._wa_pops = keep
+            if not keep:
+                renpy.hide_screen("stat_pops")
+            renpy.restart_interaction()
+
+transform stat_pop_in:
+    on show:
+        xoffset 300 alpha 0.0
+        easein_back 0.35 xoffset 0 alpha 1.0
+    on hide:
+        linear 0.3 alpha 0.0
+
+## Chapter card ------------------------------------------------------------------
+
+screen chapter_card(number, title):
+    zorder 80
+    add Solid("#1a0e08")
+    add "props/glow.png" xalign 0.5 yalign 0.5 zoom 4.0 alpha 0.35
+    vbox at chapter_in:
+        xalign 0.5 yalign 0.5
+        spacing 10
+        text number font "fonts/Fredoka.ttf" size 44 color "#ffb347" xalign 0.5 bold True
+        text title font "fonts/Fredoka.ttf" size 110 color "#fff1de" bold True xalign 0.5 outlines [(6, "#3b2417", 0, 0)]
+
+transform chapter_in:
+    alpha 0.0 yoffset 30
+    easein 0.8 alpha 1.0 yoffset 0
+
+label chapter(number, title):
+    window hide
+    $ quick_menu = False
+    show screen chapter_card(number, title) with Dissolve(0.6)
+    $ renpy.pause(2.4, hard=True)
+    hide screen chapter_card with Dissolve(0.8)
+    $ quick_menu = True
+    return
+
+## Relationship journal ------------------------------------------------------------
+
+screen journal():
+    tag menu
+    use game_menu(_("Journal")):
+        vbox:
+            spacing 26
+            xsize 1100
+            text "[player_name]'s Journal" style "wa_card_title" xalign 0.0 size 60
+            hbox:
+                spacing 40
+                text "Badges: [badges]" style "wa_card_body" xalign 0.0
+                text "Strikes: [strikes] / 3" style "wa_card_body" xalign 0.0
+            null height 10
+            for key, (label, color) in WA_STAT_LABELS.items():
+                if key != "bond_sister" or bond_sister:
+                    if (key != "love_destiny" or met_destiny) and (key != "bond_jt" or met_jt):
+                        $ v = getattr(store, key)
+                        hbox:
+                            spacing 30
+                            text label font "fonts/Fredoka.ttf" size 40 color color min_width 300
+                            bar value StaticValue(max(0, min(10, v + 5)), 10) xsize 560 ysize 26 left_bar Solid(color) right_bar Solid("#3b2417")
+                            text "[v]" font "fonts/Fredoka.ttf" size 36 color "#fff1de"
+            null height 20
+            text "Love and friendship shift with every choice. Respect comes from the kitchen." style "wa_card_controls" xalign 0.0
+
+## Start ---------------------------------------------------------------------------------
 
 label start:
+    $ quick_menu = False
+    scene bg black
+    jump prologue
 
-    # Show a background. This uses a placeholder by default, but you can
-    # add a file (named either "bg room.png" or "bg room.jpg") to the
-    # images directory to show it.
-
-    scene bg room
-
-    # This shows a character sprite. A placeholder is used, but you can
-    # replace it by adding a file named "eileen happy.png" to the images
-    # directory.
-
-    show eileen happy
-
-    # These display lines of dialogue.
-
-    e "You've created a new Ren'Py game."
-
-    e "Once you add a story, pictures, and music, you can release it to the world!"
-
-    
-    pause .5
-    #you need to add this
-    play music "starting-music.mp3" fadeout 1
-
-    scene bg kitchen
-    with vpunch
-
-    "{font=DejaVuSans-Bold.ttf}BANG{/font}"
-
-    "{i}What the-{/i}"
-
-    show sister happy at farright
-    with Dissolve(.5)
-
-    s"Come on Rookie let's get a move on"
-
-    s"Instead of dazing off into space and catching flying ladles lets get our head in the game"
-
-    "{i}We're so nervous about this exam, it's like the day i've been waiting for has finally arrived{/i}"
-
-    "I'm so scared"
-
-    s"Anxious"
-
-    s"You're nervous about the unknown, you don't even know what it actually is that you're afraid of'"
-    
-    "I guess you're right"
-
-    s"I've never been wrong"
-
-    "I'm recalling a time when you were so convinced that you should store hot sauce in pantry"
-
-    s"I don't give a fuck what the bottle says, I'm not having cold hot sauce."
-
-    s"Jokes aside, you got this ..."
-
-    s"Your journey is just beginning and I'm gonna do everything in my power to see you flourish.
-"
-    
-
-    menu:
-
-        s"How do you feel about the test"
-
-        "I was born ready!":
-            jump choice1_one
-        "I need more time.":
-            jump choice1_two
-        "How exactly are you gonna help":
-            jump choice1_three
-
-    label choice1_one:
-
-    $ menu_flag = True
-
-    s "That’s the spirit. Let’s start simple"
-
-    jump choice1_done
-
-    label choice1_two:
-
-    $ menu_flag = False
-
-    s "All good, take a second to gather yourself and come see me when you are ready. Don’t take too long though"
-
-    scene bg bathroom
-
-    "I need to get it together"
-    "It's a little shocking that I am feeling so nervous. Perhaps that's how I've always been."
-    "I'm scared to fail"
-
-    "{i}It's a picture of us. We were so little{/i}"
-
-    scene bg kitchen
-    "What are we working on first"
-    jump choice1_done
-
-    label choice1_three:
-
-    $ menu_flag = False
-
-    s "Don't you know who you're talking to? I'm not new to this, I'm true to this."
-
-    "{i}I know she blossomed from a single rose into a whole bush full of them but she's never told me everything. I never could get her to tell me why{/i}"
-
-    #play a movie of her using her phone and scrolling through pictures
-
-    s "I remember my dys aat the academy like it was yesterday"
-
-    "Hasn't it been almost 4 years?"
-
-    s "Yeah yeah. Four years ago changed my whole life"
-
-    s "The academy is going to unlock your untapped potential. The first thing that you need to do is pass."
-
-    s"So I'm going to make sure you pass by practicing a dish with you that you can use for the entrance exam"
-
-    jump choice1_done
-
-label choice1_done:
-
-    hide sister
-
-    s"I can chill here while you clean the kitchen"
-
-label tutorial:
-
-    "{color=#0080c0}Drag{/color} the items to their appropriate position"
-
-label tutorial__done:
-
-    image sister animated:
-        "sister vhappy"
-        pause .5
-        "sister happy"
-        pause .5
-        repeat 2
-
-    show sister animated
-
-    # This ends the game.
-
-    return
+screen badge_toast(subtitle):
+    zorder 85
+    add Solid("#1a0e08b0")
+    add "props/glow.png" xalign 0.5 yalign 0.5 zoom 3.0 alpha 0.6
+    vbox at chapter_in:
+        xalign 0.5 yalign 0.5
+        spacing 10
+        add "props/star_full.png" xalign 0.5
+        text "Badge earned!" font "fonts/Fredoka.ttf" size 96 bold True color "#ffb347" xalign 0.5 outlines [(6, "#3b2417", 0, 0)]
+        text subtitle font "fonts/Fredoka.ttf" size 44 color "#fff1de" xalign 0.5 outlines [(3, "#3b2417", 0, 0)]

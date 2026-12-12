@@ -30,8 +30,11 @@ define config.version = "1.0"
 ## triple-quotes, and leave a blank line between paragraphs.
 
 define gui.about = _p("""\
-A cooking dating simulator
-Created by Kamryn Tate.""")
+A romantic visual novel and cooking simulator.
+You've reached the age where you can apply to Wicker Academy, the most cutthroat culinary school in the nation. Your sister is one of its prized results, but you need to be better.
+
+Created, written, and designed by Kamryn Tate.
+Web edition with original music and sound. Built with Ren'Py.""")
 
 
 ## A short name for the game used for executables and directories in the built
@@ -121,7 +124,7 @@ define config.window_hide_transition = Dissolve(.2)
 ## Controls the default text speed. The default, 0, is infinite, while any other
 ## number is the number of characters per second to type out.
 
-default preferences.text_cps = 0
+default preferences.text_cps = 45
 
 
 ## The default auto-forward delay. Larger numbers lead to longer waits, with 0
@@ -184,6 +187,9 @@ init python:
     build.classify('**/.**', None)
     build.classify('**/#**', None)
     build.classify('**/thumbs.db', None)
+    build.classify('tools/**', None)
+    build.classify('game/saves/**', None)
+    build.classify('game/cache/**', None)
 
     ## To archive files, classify them as 'archive'.
 
@@ -208,3 +214,9 @@ init python:
 ## by a slash.
 
 # define build.itch_project = "renpytom/test-project"
+
+## On desktop browsers use the styled in-game name entry. Phones keep the
+## browser's native text box so the on-screen keyboard opens.
+init python:
+    if not renpy.variant("mobile"):
+        config.web_input = False

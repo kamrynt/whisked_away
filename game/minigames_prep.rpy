@@ -210,6 +210,8 @@ init -4 python:
                 wa_blit(r, wa_fit(img, w, h), x, y, st, at)
 
             getattr(self, "draw_" + k)(r, st, at, s)
+            if k != "drag":
+                self.draw_front(r, st, at, s)
 
             # puffs (flour/steam bursts)
             keep = []
@@ -244,6 +246,10 @@ init -4 python:
             renpy.redraw(self, 0)
             return r
 
+        def draw_front(self, r, st, at, s):
+            for img, x, y, w, h in s.get("front", []):
+                wa_blit(r, wa_fit(img, w, h), x, y, st, at)
+
         # drag ---------------------------------------------------------
         def item_target(self, it):
             path = it["path"]
@@ -269,6 +275,7 @@ init -4 python:
                     wa_blit(r, Transform("props/glow.png", xysize=(int(w * 1.3), int(h * 1.3)), alpha=pulse), x, y, st, at)
             for img, x, y, w, h in self.layers:
                 wa_blit(r, wa_fit(img, w, h), x, y, st, at)
+            self.draw_front(r, st, at, s)
             order = [i for i in range(len(self.items)) if i != self.grab]
             if self.grab is not None:
                 order.append(self.grab)

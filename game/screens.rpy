@@ -247,8 +247,10 @@ screen quick_menu():
 
             xalign 0.5
             yalign 1.0
+            yoffset -26
 
             textbutton _("Back") action Rollback()
+            textbutton _("Journal") action ShowMenu('journal')
             textbutton _("History") action ShowMenu('history')
             textbutton _("Skip") action Skip() alternate Skip(fast=True, confirm=True)
             textbutton _("Auto") action Preference("auto-forward", "toggle")
@@ -296,9 +298,11 @@ screen navigation():
 
         if main_menu:
 
-            textbutton _("Start") action Start()
+            textbutton _("New Game") action Start()
 
         else:
+
+            textbutton _("Journal") action ShowMenu("journal")
 
             textbutton _("History") action ShowMenu("history")
 
@@ -352,26 +356,36 @@ screen main_menu():
     ## This ensures that any other menu screen is replaced.
     tag menu
 
-    add gui.main_menu_background
+    add "bg/classroom.jpg" at menu_drift
+    add "gui/overlay/main_menu.png"
 
-    ## This empty frame darkens the main menu.
-    frame:
-        style "main_menu_frame"
-
-    ## The use statement includes another screen inside this one. The actual
-    ## contents of the main menu are in the navigation screen.
     use navigation
 
-    if gui.show_name:
+    add "ui/logo_whisked.png" at logo_in(0.2):
+        xalign 0.93 ypos 120 zoom 0.62
+    add "ui/logo_away.png" at logo_in(0.5):
+        xalign 0.9 ypos 300 zoom 0.62
+    text "A romantic visual novel and cooking simulator":
+        style "main_menu_version"
+        xalign 0.9 ypos 640 size 36 color "#fff1de" outlines [(3, "#3b2417", 0, 0)]
+    text "Act One  ·  Web Edition [config.version]":
+        style "main_menu_version"
+        xalign 0.98 yalign 0.98 size 24 color "#e6cdb4"
 
-        vbox:
-            style "main_menu_vbox"
+transform menu_drift:
+    zoom 1.06 xalign 0.5 yalign 0.5
+    linear 18.0 xalign 0.0
+    linear 18.0 xalign 1.0
+    repeat
 
-            text "[config.name!t]":
-                style "main_menu_title"
-
-            text "[config.version]":
-                style "main_menu_version"
+transform logo_in(d=0.0):
+    alpha 0.0 yoffset -40
+    pause d
+    easein_back 0.7 alpha 1.0 yoffset 0
+    block:
+        ease 2.2 yoffset -6
+        ease 2.2 yoffset 6
+        repeat
 
 
 style main_menu_frame is empty
@@ -1523,8 +1537,10 @@ screen quick_menu():
 
             xalign 0.5
             yalign 1.0
+            yoffset -26
 
             textbutton _("Back") action Rollback()
+            textbutton _("Journal") action ShowMenu('journal')
             textbutton _("Skip") action Skip() alternate Skip(fast=True, confirm=True)
             textbutton _("Auto") action Preference("auto-forward", "toggle")
             textbutton _("Menu") action ShowMenu()

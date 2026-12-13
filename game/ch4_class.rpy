@@ -135,10 +135,10 @@ label boil_cook:
     $ _k = _return
     call minigame_season([
         ("Season the Boil", ["Old Bay", "Cajun", "Garlic", "Lemon", "Butter", "Cayenne", "Paprika", "Salt"], 1),
-    ], bowl_fill="props/kam/chicken_cubes.png", title="Seasoning Sync")
+    ], bowl_fill="props/dish/shrimp_raw.png", title="Seasoning Sync")
     $ _s = _return
     call minigame_heat([
-        ("Bring It to a Boil", "props/dish_boil.png", "props/dish_boil.png"),
+        ("Bring It to a Boil", "props/dish/pot_raw.png", "props/dish/pot_cooked.png"),
     ], zone=0.22, wander=0.75, need=7.0, limit=16.0, title="Heat Control")
     $ _h = _return
     $ first_cook_score = int(min(100, (_k + _s + _h) / 3.0 + 6 + (6 if sabotaged else 0)))
@@ -153,7 +153,7 @@ label boil_cook:
     else:
         $ _comment = "You were in a hurry to get somewhere. Flavor wasn't it."
     window hide
-    call screen minigame_result("props/dish_boil.png", first_cook_score, _comment, judge="Professor")
+    call screen minigame_result("props/dish/dish_boil.png", first_cook_score, _comment, judge="Professor")
     if first_cook_score >= 55:
         jump first_cook_pass
     jump first_cook_fail

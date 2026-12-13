@@ -835,18 +835,23 @@ init -5 python:
     }
 
     def wa_beef():
-        return dict(name="Beef Tenderloin", images=[Transform("props/kam/chicken.png", matrixcolor=TintMatrix("#b5473a"))],
+        return dict(name="Beef Tenderloin", images=["props/dish/beef_raw.png"],
                     steps=[("h", 0.5), ("v", 0.15), ("v", 0.85)],
                     quip=None)
 
     def wa_shrimp():
-        return dict(name="Shrimp", images=[Transform("props/kam/chicken_cubes.png", matrixcolor=TintMatrix("#ff9b7a"))],
+        return dict(name="Shrimp", images=["props/dish/shrimp_raw.png"],
                     steps=[("v", 0.3), ("v", 0.5), ("v", 0.7), ("tap", 0.5, 0.5, "devein")],
                     quip=None)
 
     def wa_corn():
-        return dict(name="Onion", images=["props/onion_peeled.png"],
-                    steps=[("v", 0.33), ("v", 0.66), ("h", 0.5)],
+        return dict(name="Corn", images=["props/dish/corn.png"],
+                    steps=[("h", 0.25), ("h", 0.5), ("h", 0.75)],
+                    quip=None)
+
+    def wa_mushroom():
+        return dict(name="Mushrooms", images=["props/dish/mushrooms.png"],
+                    steps=[("v", 0.3), ("v", 0.5), ("v", 0.7)],
                     quip=None)
 
 screen minigame_screen(game):

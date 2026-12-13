@@ -18,13 +18,13 @@ init -3 python:
     WA_TUTORIAL_DISHES = {
         "quesadilla": dict(name="Chicken Fajita Quesadilla", img="props/kam/quesadilla_plate.png", open=True,
                            line="Fajitas? Bold. Spicy. A little chaotic, just my type.", sold_out=""),
-        "boil": dict(name="Seafood Boil", img="props/dish_boil.png", open=False,
+        "boil": dict(name="Seafood Boil", img="props/dish/dish_boil.png", open=True,
                      line="You know I don't play about seafood boil. A little messy, but the potential is limitless.",
                      sold_out="...But the market was out of shrimp this morning. Pick again."),
-        "ramen": dict(name="Ramen", img="props/prep/dish_ramen.png", open=False,
+        "ramen": dict(name="Ramen", img="props/dish/dish_ramen.png", open=True,
                       line="Excellent test of skill. It may not be great in a timed scenario.",
                       sold_out="...And the pork belly needs hours we don't have. Pick again."),
-        "alfredo": dict(name="Chicken Alfredo", img="props/prep/dish_alfredo.png", open=False,
+        "alfredo": dict(name="Chicken Alfredo", img="props/dish/dish_alfredo.png", open=True,
                         line="Comfort food. Soft spot for this one.",
                         sold_out="...Except somebody used all the heavy cream. Pick again."),
     }

@@ -152,7 +152,7 @@ label tutorial:
 label tutorial_pick:
     window hide
     if _wa_autotest:
-        $ _dish_pick = renpy.random.choice(["boil", "quesadilla"])
+        $ _dish_pick = renpy.random.choice(["boil", "quesadilla", "ramen", "alfredo"])
     else:
         $ _dish_pick = renpy.call_screen("dish_picker")
     $ _pick = WA_TUTORIAL_DISHES[_dish_pick]
@@ -166,7 +166,7 @@ label tutorial_pick:
             $ _dish_pick = "quesadilla"
         jump tutorial_pick
     s "Alright, let's dance."
-    jump tutorial_quesadilla
+    jump expression "tutorial_" + _dish_pick
 
 label tutorial_quesadilla:
     s "Fajita quesadilla, from scratch. That means tortillas first. The backbone of greatness."
@@ -210,7 +210,7 @@ label tutorial_quesadilla:
     show sister happy at right
     s "Stove on. Medium heat, Rookie. Don't go starting fires."
     call minigame_heat([
-        ("Toast the Tortilla", "props/food_raw.png", "props/food_golden.png"),
+        ("Toast the Tortilla", "props/prep/tortilla_raw.png", "props/prep/tortilla_golden.png"),
         ("Cook the Chicken", "props/kam/chicken_cubes.png", "props/kam/chicken_cooked.png"),
         ("Cook the Veg", "props/kam/pepper_strips.png", "props/kam/veg_cooked.png"),
     ], zone=0.28, wander=0.45, need=6.0, limit=18.0, title="Heat Control")
@@ -237,6 +237,9 @@ label tutorial_quesadilla:
         $ _comment = "...We'll call this one a learning experience."
     window hide
     call screen minigame_result("props/kam/quesadilla_plate.png", tutorial_score, _comment, judge="Sister")
+    jump tutorial_send_off
+
+label tutorial_send_off:
     show sister happy at right
     s happy "Reminds me of Mom. I'm so happy we did this together."
     s "Thanks for the meal. I think you're gonna do great."

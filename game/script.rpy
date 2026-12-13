@@ -51,6 +51,7 @@ image bg hallway = "bg/hallway.jpg"
 image bg hallway_night = "bg/hallway_night.jpg"
 image bg classroom = "bg/classroom.jpg"
 image bg academy_kitchen = "bg/academy_kitchen.jpg"
+image bg strawberry_field = "bg/strawberry_field.jpg"
 image bg teaching_kitchen = "bg/teaching_kitchen.jpg"
 image bg black = Solid("#140b07")
 

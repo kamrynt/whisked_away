@@ -223,7 +223,7 @@ label call_destiny:
             $ bump("love_destiny", 2)
             de surprised "...Oh. Okay. Wow. That's not how rejection therapy is supposed to go."
             de happy "I'm not complaining."
-            scene bg campus with longdissolve
+            scene bg strawberry_field with longdissolve
             show destiny neutral at right with dissolve
             "The farm smells like sun and dirt and sugar. Destiny eats more strawberries than she picks."
             de "Dare me to do something."

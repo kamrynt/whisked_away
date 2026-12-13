@@ -114,3 +114,22 @@ label test_closet:
     $ _r2 = renpy.call_screen("dish_picker")
     $ print("PICK", _r2)
     return
+
+# #warp=test_steps&_tfn=wa_boil_base_steps  plays one step list.
+# Add &_wa_selftest=True to auto-finish each step after 1.6 s (screenshots of every step).
+init 1 python:
+    _wa_selftest = False
+    _orig_step_update = StepGame.update
+    def _selftest_update(self, dt):
+        _orig_step_update(self, dt)
+        if store._wa_selftest and self.done_at is None and self.st0 is not None and self.finished_at is None and self.step_t() > 1.6:
+            self.complete_step(80)
+    StepGame.update = _selftest_update
+
+label test_steps:
+    scene bg kitchen
+    $ _fn = _tfn if callable(_tfn) else getattr(store, _tfn)
+    call minigame_steps("Test", "Test run.", "Test.", _fn())
+    $ print("SCORE steps", _return)
+    "Steps score [_return]"
+    return

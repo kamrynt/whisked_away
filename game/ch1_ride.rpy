@@ -130,23 +130,23 @@ label zion_head_to_dorm:
 
 label zion_stare:
     think "Of course. The loudest one in the parking lot. Figures he'd end up here too."
-    z "You lost, or just casing the place?"
+    z happy "You lost, or just casing the place?"
     mc "Neither. Trying to figure out who'd be dumb enough to drive like that on move-in day."
-    z "Bold of you to talk trash before you even unpack. You always this mouthy, or is it first-day nerves?"
+    z annoyed "Bold of you to talk trash before you even unpack. You always this mouthy, or is it first-day nerves?"
     mc "Only when people almost run me over."
-    z "{i}Almost.{/i} Key word. You're fine. Not even a scratch."
+    z neutral "{i}Almost.{/i} Key word. You're fine. Not even a scratch."
     think "God, he's smug. The kind of smug that makes you want to argue just to wipe the grin off his face."
     mc "So this is your way of welcoming new students? Speed, scare, sarcasm?"
-    z "Nah, that's just me being efficient. Why drag out introductions when we can start with honesty?"
+    z happy "Nah, that's just me being efficient. Why drag out introductions when we can start with honesty?"
     mc "Honesty? Fine. You're a menace with questionable taste in music."
-    z "And you're a headache I'll probably see too often."
+    z annoyed "And you're a headache I'll probably see too often."
     "A beat of silence hangs. Charged. Heavier than it should be."
     show zion flash at right
     with goldflash
     "His eyes catch the light. Gold flashes, quick enough to doubt it happened."
     think "What was that? A trick of the sun... right?"
     show zion neutral at right
-    z "Anyway, enjoy the dorms, newbie. Don't trip over your expectations."
+    z happy "Anyway, enjoy the dorms, newbie. Don't trip over your expectations."
     mc "Wouldn't dream of it."
     hide zion with dissolve
     "He walks away, careless swagger hiding something knotted and unsure."
@@ -155,14 +155,14 @@ label zion_stare:
     jump dorm
 
 label zion_compensating:
-    z "Nothing for me to compensate for."
-    z "I can show you, if you'd like."
+    z annoyed "Nothing for me to compensate for."
+    z happy "I can show you, if you'd like."
     mc "In your dreams."
     z "Then I better get some sleep, huh?"
     mc "Is this how you talk to everyone you meet for the first time?"
-    z "I could ask you the same thing."
+    z annoyed "I could ask you the same thing."
     mc "I was just curious if it was confidence or delusion."
-    z "Whichever keeps me interesting."
+    z happy "Whichever keeps me interesting."
     hide zion with dissolve
     $ bump("love_zion", 1)
     $ bump("popularity", 1)

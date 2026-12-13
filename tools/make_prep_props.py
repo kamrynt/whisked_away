@@ -356,7 +356,7 @@ outfit("chef", ((59, 36, 23, 255), (226, 98, 70, 255), (255, 179, 71, 255)))
 outfit("cozy", ((214, 120, 70, 255), (190, 96, 56, 255), (255, 241, 222, 255)))
 outfit("nightout", ((60, 40, 34, 255), (236, 196, 150, 255), (90, 60, 48, 255)))
 outfit("glam", ((226, 132, 104, 255), (255, 206, 160, 255), (255, 179, 71, 255)))
-dish("ramen"); dish("alfredo")
+# dish cards now come from tools/make_dish_props.py
 
 
 def dot():
@@ -407,3 +407,17 @@ def salt_shaker():
 
 
 salt_shaker()
+
+
+def bowl_front():
+    """Front half of props/bowl.png, drawn over the bowl's contents so they sit inside it."""
+    im, d = canvas(680, 420)
+    pts = [(20, 80)] + [(340 + 320 * math.cos(a), 80 + 270 * math.sin(a)) for a in [i * math.pi / 40 for i in range(41)]] + [(660, 80)]
+    rrect(d, (240, 330, 440, 400), 20, (196, 128, 72, 255), 6)
+    poly(d, pts, (214, 144, 84, 255), 7)
+    d.arc(S([20, 20, 660, 140]), 0, 180, fill=INK, width=S(7))
+    d.arc(S([60, -40, 620, 300]), 20, 160, fill=(236, 178, 118, 255), width=S(12))
+    save(im, "bowl_front.png")
+
+
+bowl_front()

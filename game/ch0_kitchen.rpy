@@ -57,13 +57,13 @@ label prologue:
     s "Instead of dazing off into space and catching flying ladles, let's get our head in the game."
     think "I'm so nervous about this exam. The day I've been waiting for has finally arrived."
     mc "I'm so scared."
-    s "{i}Anxious.{/i}"
-    s "You're nervous about the unknown. You don't even know what it actually is that you're afraid of."
+    s teasing "{i}Anxious.{/i}"
+    s neutral "You're nervous about the unknown. You don't even know what it actually is that you're afraid of."
     mc "I guess you're right."
-    s "I've never been wrong."
+    s teasing "I've never been wrong."
     mc "I'm recalling a time when you were so convinced you should store hot sauce in the pantry."
-    s "I don't give a fuck what the bottle says. I'm not having cold hot sauce."
-    s "Jokes aside, you got this..."
+    s happy "I don't give a fuck what the bottle says. I'm not having cold hot sauce."
+    s neutral "Jokes aside, you got this..."
     s "Your journey is just beginning, and I'm gonna do everything in my power to see you flourish."
 
     menu:
@@ -78,7 +78,7 @@ label prologue:
             jump lore
 
 label confident_true:
-    s "That's the spirit."
+    s happy "That's the spirit."
     s "Don't you know who you're talking to? I'm not new to this, I'm true to this."
     "She laughs."
     think "She blossomed from a single rose into a whole bush full of them, but she's never told me everything. I never could get her to tell me why."
@@ -87,7 +87,7 @@ label confident_true:
     jump tutorial
 
 label confident_false:
-    s "All good. Take a second to gather yourself and come see me when you're ready."
+    s concerned "All good. Take a second to gather yourself and come see me when you're ready."
     s "Don't take too long, though."
     hide sister with dissolve
     scene bg bathroom with longdissolve
@@ -102,7 +102,7 @@ label confident_false:
     scene bg kitchen with longdissolve
     show sister happy at right with dissolve
     mc "What are we working on first?"
-    s "Took you long enough. Let's get this show on the road. The exam isn't gonna prep itself."
+    s teasing "Took you long enough. Let's get this show on the road. The exam isn't gonna prep itself."
     $ bump("bond_sister", 1)
     jump tutorial
 
@@ -111,10 +111,10 @@ label lore:
     "She laughs."
     think "She blossomed from a single rose into a whole bush full of them, but she's never told me everything. I never could get her to tell me why."
     call sister_album
-    s "I remember my days at the academy like it was yesterday."
+    s happy "I remember my days at the academy like it was yesterday."
     mc "Hasn't it been almost four years?"
     s "Yeah, yeah. Four years ago changed my whole life."
-    s "The academy is going to unlock your untapped potential. The first thing you need to do is pass."
+    s neutral "The academy is going to unlock your untapped potential. The first thing you need to do is pass."
     s "So I'm going to make sure you pass by practicing a dish with you that you can use for the entrance exam."
     jump tutorial
 
@@ -144,15 +144,15 @@ label tutorial:
     show sister happy at right
     if _prep >= 60:
         s "Nice. The Board of Health would actually eat here."
-        s "Barely."
+        s @ teasing "Barely."
     else:
-        s "The Board of Health just shut us down in my head. We'll work on it."
+        s @ concerned "The Board of Health just shut us down in my head. We'll work on it."
     s "Now pick what we're cooking. I'm getting hungry."
 
 label tutorial_pick:
     window hide
     if _wa_autotest:
-        $ _dish_pick = renpy.random.choice(["boil", "quesadilla"])
+        $ _dish_pick = renpy.random.choice(["boil", "quesadilla", "ramen", "alfredo"])
     else:
         $ _dish_pick = renpy.call_screen("dish_picker")
     $ _pick = WA_TUTORIAL_DISHES[_dish_pick]
@@ -166,7 +166,7 @@ label tutorial_pick:
             $ _dish_pick = "quesadilla"
         jump tutorial_pick
     s "Alright, let's dance."
-    jump tutorial_quesadilla
+    jump expression "tutorial_" + _dish_pick
 
 label tutorial_quesadilla:
     s "Fajita quesadilla, from scratch. That means tortillas first. The backbone of greatness."
@@ -178,7 +178,7 @@ label tutorial_quesadilla:
         with Dissolve(0.15)
         hide flourpoof
         with Dissolve(0.8)
-        s "Flour. Everywhere. You look like a powdered donut, Rookie."
+        s @ happy "Flour. Everywhere. You look like a powdered donut, Rookie."
     else:
         s "Look at that dough. Smooth. Elastic. You love to see it."
 
@@ -187,9 +187,9 @@ label tutorial_quesadilla:
     $ _knife = _return
     show sister happy at right
     if _knife >= 70:
-        s "Perfect cuts. Colonel who?"
+        s @ happy "Perfect cuts. Colonel who?"
     else:
-        s "Chunky. Rustic. We'll call it a style choice."
+        s @ teasing "Chunky. Rustic. We'll call it a style choice."
 
     s "Okay, now we season. Listen to the music and let your hands follow."
     call minigame_season([
@@ -199,9 +199,9 @@ label tutorial_quesadilla:
     $ _season = _return
     show sister happy at right
     if _season >= 70:
-        s "Okay, I see you listening to the ancestors!"
+        s @ happy "Okay, I see you listening to the ancestors!"
     else:
-        s "We flirt with heat. We don't double text like we had one too many martinis."
+        s @ teasing "We flirt with heat. We don't double text like we had one too many martinis."
 
     s "Dough's rested. Roll it out."
     call minigame_steps("Roll Out Dough", "Stretch the dough into a tortilla. Up and down three times, then left and right three times. Stay on the rhythm for a perfect circle. Off beat and it gets lopsided.", "Swipe in the direction of the arrow, or use the arrow keys.", wa_roll_out_steps())
@@ -210,7 +210,7 @@ label tutorial_quesadilla:
     show sister happy at right
     s "Stove on. Medium heat, Rookie. Don't go starting fires."
     call minigame_heat([
-        ("Toast the Tortilla", "props/food_raw.png", "props/food_golden.png"),
+        ("Toast the Tortilla", "props/prep/tortilla_raw.png", "props/prep/tortilla_golden.png"),
         ("Cook the Chicken", "props/kam/chicken_cubes.png", "props/kam/chicken_cooked.png"),
         ("Cook the Veg", "props/kam/pepper_strips.png", "props/kam/veg_cooked.png"),
     ], zone=0.28, wander=0.45, need=6.0, limit=18.0, title="Heat Control")
@@ -219,7 +219,7 @@ label tutorial_quesadilla:
     if _heat >= 70:
         s "The sizzle of success. Sounds expensive."
     else:
-        s "Toss it like your problems. Gracefully. And maybe a little less on fire."
+        s @ teasing "Toss it like your problems. Gracefully. And maybe a little less on fire."
 
     s "Last part. This is where quesadillas become legends."
     call minigame_steps("Cheese Crust Perfection", "Layer the quesadilla, add the cheese, and seal it. Then watch the melt meter and flip at the golden line. Too early is soggy. Too late is burnt ego. Finish by cutting clean wedges.", "Drag, shake, then click or press Space to flip. Swipe across the middle to cut.", wa_cheese_crust_steps())
@@ -237,13 +237,17 @@ label tutorial_quesadilla:
         $ _comment = "...We'll call this one a learning experience."
     window hide
     call screen minigame_result("props/kam/quesadilla_plate.png", tutorial_score, _comment, judge="Sister")
+    jump tutorial_send_off
+
+label tutorial_send_off:
     show sister happy at right
-    s "Reminds me of Mom. I'm so happy we did this together."
+    s happy "Reminds me of Mom. I'm so happy we did this together."
     s "Thanks for the meal. I think you're gonna do great."
     s "And your ride is here. It's time for you to head to campus. Don't forget me when you're too cool for school."
+    show sister concerned
     mc "I'll miss you."
     show sister happy at right, bob
-    s "I love you! I'll be here. Always."
+    s happy "I love you! I'll be here. Always."
     s "Now go. Make them remember your name."
     stop music fadeout 2.0
     scene bg black with longdissolve

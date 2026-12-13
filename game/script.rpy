@@ -32,11 +32,11 @@ define s = char("Sister", image="sister")
 define dr = char("Driver")
 define z = char("Zion", image="zion")
 define de = char("Destiny", image="destiny")
-define jt = char("JT")
+define jt = char("JT", image="jt")
 define chef = char("Head Chef")
-define prof = char("Professor")
-define br = char("Bryson")
-define ang = char("Angie")
+define prof = char("Professor", image="professor")
+define br = char("Bryson", image="bryson")
+define ang = char("Angie", image="angie")
 define phone = char("Sister", what_prefix="{i}", what_suffix="{/i}")
 
 ## Sprites and backgrounds ----------------------------------------------------
@@ -46,29 +46,82 @@ image bg bathroom = "bg/bathroom.jpg"
 image bg photo = "bg/photo_cg.jpg"
 image bg car = "bg/car_night.jpg"
 image bg campus = "bg/campus.jpg"
-image bg campus_night = Transform("bg/campus.jpg", matrixcolor=TintMatrix("#5b4a8a") * BrightnessMatrix(-0.12))
+image bg campus_night = "bg/campus_night.jpg"
 image bg hallway = "bg/hallway.jpg"
-image bg hallway_night = Transform("bg/hallway.jpg", matrixcolor=TintMatrix("#8a6aa8") * BrightnessMatrix(-0.18))
+image bg hallway_night = "bg/hallway_night.jpg"
 image bg classroom = "bg/classroom.jpg"
 image bg academy_kitchen = "bg/academy_kitchen.jpg"
 image bg teaching_kitchen = "bg/teaching_kitchen.jpg"
 image bg black = Solid("#140b07")
 
-image sister happy = "chars/sister happy.png"
-image destiny neutral = "chars/destiny neutral.png"
+## Character sprites: chars/<name> <expression>.png, all in one matching style.
+## Every sprite breathes while it is on screen, and switching expression plays a
+## small reaction: happy hops, surprised jolts, upset expressions sink a little.
+
+transform wa_breathe:
+    yzoom 1.0
+    block:
+        easein 1.9 yzoom 1.008
+        easeout 1.9 yzoom 1.0
+        repeat
+
+transform wa_hop:
+    yoffset 0
+    easein 0.12 yoffset -22
+    easeout 0.16 yoffset 0
+    easein 0.08 yoffset -6
+    easeout 0.1 yoffset 0
+    wa_breathe
+
+transform wa_jolt:
+    xoffset 0 yoffset 0
+    linear 0.05 yoffset -16 xoffset 6
+    linear 0.05 xoffset -6
+    linear 0.05 xoffset 4
+    linear 0.08 xoffset 0 yoffset 0
+    wa_breathe
+
+transform wa_sink:
+    yoffset 0
+    easeout 0.35 yoffset 10
+    wa_breathe
+
+init 1 python:
+    WA_CAST = {
+        "sister": ["neutral", "happy", "concerned", "teasing"],
+        "destiny": ["neutral", "happy", "sad", "surprised"],
+        "zion": ["neutral", "happy", "annoyed", "surprised"],
+        "jt": ["neutral", "happy", "sad", "surprised"],
+        "professor": ["neutral", "happy", "stern"],
+        "stranger": ["neutral", "flirty", "serious"],
+        "bryson": ["neutral", "smug", "angry"],
+        "angie": ["neutral", "happy", "stern"],
+    }
+    WA_REACT = {"happy": wa_hop, "flirty": wa_hop, "teasing": wa_hop, "smug": wa_hop,
+                "surprised": wa_jolt,
+                "sad": wa_sink, "concerned": wa_sink, "annoyed": wa_sink, "stern": wa_sink,
+                "angry": wa_jolt, "serious": wa_sink}
+    for _who, _exprs in WA_CAST.items():
+        for _e in _exprs:
+            renpy.image((_who, _e), At("chars/%s %s.png" % (_who, _e), WA_REACT.get(_e, wa_breathe)))
+
+# Destiny's silver marks glow before her power kicks in.
 image destiny glow:
-    "chars/destiny neutral.png"
+    "chars/destiny happy.png"
     matrixcolor TintMatrix("#ffffff") * BrightnessMatrix(0.0)
     linear 0.6 matrixcolor TintMatrix("#dff4ff") * BrightnessMatrix(0.12)
     linear 0.6 matrixcolor TintMatrix("#ffffff") * BrightnessMatrix(0.0)
     repeat
 image destiny faded = Transform("chars/destiny neutral.png", alpha=0.35)
-image zion neutral = "chars/zion neutral.png"
+# Zion's eyes flash gold under pressure.
 image zion flash:
-    "chars/zion neutral.png"
+    "chars/zion surprised.png"
     matrixcolor TintMatrix("#ffffff") * BrightnessMatrix(0.0)
     linear 0.08 matrixcolor TintMatrix("#ffd36b") * BrightnessMatrix(0.35)
     linear 0.4 matrixcolor TintMatrix("#ffffff") * BrightnessMatrix(0.0)
+
+## Expression changes in dialogue fade instead of popping.
+define config.say_attribute_transition = Dissolve(0.15)
 
 transform char_pos(x=0.5):
     xalign x

@@ -3,7 +3,8 @@
 ## StepGame plays a list of short steps, each using one of the core
 ## mechanics: drag (drag an item to one or more stations), tap, circle
 ## (stir or shape in circles), knead (tap on the beat), swipe (roll out),
-## sprinkle (shake over a region), flip (radial melt meter) and slice.
+## sprinkle (shake over a region), flip (radial melt meter), slice,
+## timing (lock in on a bar) and juggle (several cook timers at once).
 ##
 ## Kitchen Prep, Make Dough, Roll Out Dough and Cheese Crust Perfection are
 ## all built from these steps. Run one with
@@ -120,6 +121,16 @@ init -4 python:
             elif k == "slice":
                 self.cuts = []
                 self.sl_start = None
+            elif k == "timing":
+                self.tm_i = 0
+                self.tm_scores = []
+                self.needle = 0.0
+                self.tm_pause = -10
+                self.tm_zone = s.get("zone", 0.7)
+            elif k == "juggle":
+                self.jg = []
+                for i, it in enumerate(s["items"]):
+                    self.jg.append(dict(it, fill=0.0, out=None, delay=it.get("delay", i * 1.1)))
 
         def step_t(self):
             return 0.0 if self.st0 is None else self.t - self.st0
@@ -196,6 +207,28 @@ init -4 python:
             elif k == "sprinkle":
                 if self.cover >= s.get("over", 1.3):
                     self.complete_step(90)
+            elif k == "timing":
+                if self.t - self.tm_pause > 0.8:
+                    self.needle += dt / s.get("dur", 2.6)
+                    if self.needle >= 1.0:
+                        self.register_timing(late=True)
+            elif k == "juggle":
+                for it in self.jg:
+                    if it["out"] is not None:
+                        continue
+                    if st < it["delay"]:
+                        continue
+                    it["fill"] += dt / it.get("cook", 4.0)
+                    if it["fill"] >= 1.0:
+                        it["fill"] = 1.0
+                        it["out"] = 0
+                        self.float_text(it.get("burnt", "Overcooked!"), it["pos"][0], it["pos"][1] - 120, WA_BAD, 40)
+                        self.puff(it["pos"][0], it["pos"][1], "#6b6b6b")
+                        wa_sfx("miss", 0.6)
+                        if s.get("burn_quip"):
+                            self.say(s["burn_quip"])
+                if all(it["out"] is not None for it in self.jg):
+                    self.complete_step(sum(it["out"] for it in self.jg) / float(len(self.jg)))
 
         # ---------------------------------------------------------- render
 
@@ -210,6 +243,8 @@ init -4 python:
                 wa_blit(r, wa_fit(img, w, h), x, y, st, at)
 
             getattr(self, "draw_" + k)(r, st, at, s)
+            if k != "drag":
+                self.draw_front(r, st, at, s)
 
             # puffs (flour/steam bursts)
             keep = []
@@ -244,6 +279,10 @@ init -4 python:
             renpy.redraw(self, 0)
             return r
 
+        def draw_front(self, r, st, at, s):
+            for img, x, y, w, h in s.get("front", []):
+                wa_blit(r, wa_fit(img, w, h), x, y, st, at)
+
         # drag ---------------------------------------------------------
         def item_target(self, it):
             path = it["path"]
@@ -269,6 +308,7 @@ init -4 python:
                     wa_blit(r, Transform("props/glow.png", xysize=(int(w * 1.3), int(h * 1.3)), alpha=pulse), x, y, st, at)
             for img, x, y, w, h in self.layers:
                 wa_blit(r, wa_fit(img, w, h), x, y, st, at)
+            self.draw_front(r, st, at, s)
             order = [i for i in range(len(self.items)) if i != self.grab]
             if self.grab is not None:
                 order.append(self.grab)
@@ -603,7 +643,8 @@ init -4 python:
             stack = renpy.Render(1920, 1080)
             for img, x, y, w, h in self.layers:
                 wa_blit(stack, wa_fit(img, w, h), x - cx + 960, y - cy + 540, st, at)
-            wa_blit(stack, wa_fit(s["golden"], 470, 470, alpha=self.melt), 960, 540, st, at)
+            gw, gh = s.get("golden_size", (470, 470))
+            wa_blit(stack, wa_fit(s["golden"], gw, gh, alpha=self.melt), 960, 540, st, at)
             yz = max(0.04, yz)
             r.blit(renpy.render(Transform(stack_disp(stack), yzoom=yz), 1920, 1080, st, at), (int(cx - 960), int(cy - 540 * yz)))
             if 0 <= age < 0.9:
@@ -707,6 +748,106 @@ init -4 python:
                 even = max(0.0, 100 - math.degrees(err) * 3)
                 self.complete_step(even - self.mistakes * 10)
 
+        # timing (lock it in on the bar) -------------------------------
+        def draw_timing(self, r, st, at, s):
+            cx, cy = s.get("center", (960, 520))
+            w, h = s.get("size", (520, 380))
+            n = s.get("rounds", 1)
+            frac = min(1.0, (self.tm_i + (self.needle if self.done_at is None else 0)) / float(n))
+            wa_blit(r, wa_fit(s["img_a"], w, h), cx, cy, st, at)
+            if s.get("img_b"):
+                wa_blit(r, wa_fit(s["img_b"], w, h, alpha=frac), cx, cy, st, at)
+            bx, by, bw, bh = 560, s.get("bar_y", 180), 800, 46
+            wa_rect(r, "#2a1810", bx - 8, by - 8, bw + 16, bh + 16, st, at, 0.92)
+            wa_rect(r, "#7a4a2a", bx, by, bw, bh, st, at)
+            zc, zw = self.tm_zone, s.get("width", 0.14)
+            wa_rect(r, WA_GOOD, bx + int(bw * (zc - zw / 2)), by, int(bw * zw), bh, st, at)
+            lo, mid, hi = s.get("labels", ("Raw", "Perfect", "Mushy"))
+            wa_blit(r, wa_text(lo, 26, WA_CREAM, 3), bx, by + bh + 30, st, at, 0.0, 0.5)
+            wa_blit(r, wa_text(mid, 26, WA_GOOD, 3), bx + int(bw * zc), by + bh + 30, st, at)
+            wa_blit(r, wa_text(hi, 26, WA_CREAM, 3), bx + bw, by + bh + 30, st, at, 1.0, 0.5)
+            nx = bx + int(bw * min(1.0, self.needle))
+            wa_rect(r, WA_CREAM, nx - 5, by - 16, 10, bh + 32, st, at)
+            if n > 1:
+                wa_blit(r, wa_text("%d / %d" % (min(self.tm_i + 1, n), n), 34, WA_AMBER), bx + bw + 90, by + bh / 2, st, at)
+
+        def register_timing(self, late=False):
+            s = self.step
+            zc, zw = self.tm_zone, s.get("width", 0.14)
+            cx, cy = s.get("center", (960, 520))
+            if late:
+                sc = 0
+                self.float_text(s.get("late_text", "Too late!"), cx, cy - 220, WA_BAD, 48)
+                wa_sfx("miss", 0.6)
+            else:
+                off = abs(self.needle - zc)
+                if off <= zw / 2:
+                    sc = 100 - off / (zw / 2) * 15
+                    self.float_text(s.get("hit_text", "Locked in!"), cx, cy - 220, WA_GOOD, 52)
+                    wa_sfx("ding", 0.6)
+                    self.puff(cx, cy - 40, s.get("puff", "#ffffff"))
+                else:
+                    sc = max(0, 70 - (off - zw / 2) * 260)
+                    early = self.needle < zc
+                    self.float_text(s.get("early_text", "Too early!") if early else s.get("late_text", "Too late!"), cx, cy - 220, WA_BAD, 48)
+                    wa_sfx("miss", 0.6)
+            self.tm_scores.append(sc)
+            self.tm_i += 1
+            self.needle = 0.0
+            self.tm_pause = self.t
+            zones = s.get("zones")
+            if zones:
+                self.tm_zone = zones[self.tm_i % len(zones)]
+            if self.tm_i >= s.get("rounds", 1):
+                self.complete_step(sum(self.tm_scores) / float(len(self.tm_scores)))
+
+        # juggle (several timers at once) -------------------------------
+        def draw_juggle(self, r, st, at, s):
+            for it in self.jg:
+                x, y = it["pos"]
+                w, h = it.get("size", (240, 200))
+                f = it["fill"]
+                lo, hi = it.get("zone", (0.6, 0.8))
+                wa_blit(r, wa_fit(it["img_a"], w, h), x, y, st, at)
+                wa_blit(r, wa_fit(it["img_b"], w, h, alpha=min(1.0, f / max(0.01, lo))), x, y, st, at)
+                if it["out"] is None and lo <= f <= hi:
+                    wa_blit(r, Transform("props/glow.png", xysize=(int(w * 1.3), int(h * 1.3)), alpha=0.3 + 0.15 * math.sin(self.clock * 10)), x, y, st, at)
+                if it["out"] is not None:
+                    o = it["out"]
+                    tag, col = ("Perfect", WA_GOOD) if o >= 85 else (("Okay", WA_AMBER) if o >= 40 else ("Ruined", WA_BAD))
+                    wa_blit(r, wa_text(tag, 30, col, 3), x, y + h / 2 + 70, st, at)
+                bx, by, bw, bh = x - 150, y - h / 2 - 70, 300, 34
+                wa_rect(r, "#2a1810", bx - 5, by - 5, bw + 10, bh + 10, st, at, 0.92)
+                wa_rect(r, "#7a4a2a", bx, by, bw, bh, st, at)
+                wa_rect(r, WA_GOOD, bx + int(bw * lo), by, int(bw * (hi - lo)), bh, st, at)
+                wa_rect(r, WA_AMBER if f < hi else WA_BAD, bx, by + 8, int(bw * f), bh - 16, st, at)
+                wa_blit(r, wa_text(it["name"], 28, WA_CREAM, 3), x, y + h / 2 + 30, st, at)
+
+        def juggle_tap(self, x, y):
+            for it in self.jg:
+                if it["out"] is not None:
+                    continue
+                px, py = it["pos"]
+                w, h = it.get("size", (240, 200))
+                if abs(x - px) < w / 2 + 30 and abs(y - py) < h / 2 + 70:
+                    f = it["fill"]
+                    lo, hi = it.get("zone", (0.6, 0.8))
+                    if f < lo * 0.6:
+                        self.float_text("Still raw!", px, py - 120, WA_BAD, 36)
+                        return
+                    if lo <= f <= hi:
+                        it["out"] = 100
+                        self.float_text(it.get("hit", "Perfect!"), px, py - 120, WA_GOOD, 42)
+                        wa_sfx("ding", 0.6)
+                    else:
+                        it["out"] = max(40, 80 - abs(f - (lo + hi) / 2) * 200)
+                        self.float_text("Close!", px, py - 120, WA_AMBER, 38)
+                        wa_sfx("shaker_hit", 0.6)
+                    self.puff(px, py, "#ffffff")
+                    if it.get("quip"):
+                        self.say(it["quip"])
+                    return
+
         # ---------------------------------------------------------- input
 
         def event(self, ev, x, y, st):
@@ -792,6 +933,12 @@ init -4 python:
                     self.sl_start = (x, y)
                 elif is_up:
                     self.slice_up(x, y)
+            elif k == "timing":
+                if (is_down or key in (pygame.K_SPACE, pygame.K_RETURN)) and self.t - self.tm_pause > 0.8:
+                    self.register_timing()
+            elif k == "juggle":
+                if is_down:
+                    self.juggle_tap(x, y)
 
             if is_down or is_up or key is not None:
                 raise renpy.IgnoreEvent()

@@ -174,14 +174,16 @@ label call_sister:
 label call_jt:
     play sound "audio/sfx/phone.ogg"
     pause 1.0
+    show jt surprised at right with easeinright
     jt "TELL ME YOU PASSED."
     mc "I passed!"
-    jt "AHHHHH! I said we were blacking out and I meant it!"
+    jt happy "AHHHHH! I said we were blacking out and I meant it!"
     scene bg campus_night with longdissolve
     "JT keeps that promise. A little too well."
     "By midnight we're sitting on the courtyard fountain, and the jokes have gotten quieter."
+    show jt neutral at right
     jt "Can I tell you something? My family name opens every door on this campus."
-    jt "And every single one of those doors expects me to be somebody I'm not."
+    jt sad "And every single one of those doors expects me to be somebody I'm not."
     jt "I'm always the black sheep. Even when I win."
     "The gold rings around their neck give off the faintest glow. I don't think they notice."
 
@@ -189,14 +191,14 @@ label call_jt:
         think "What do I say?"
         "\"Then I'm your ride or die. Family name or not.\"":
             $ bump("bond_jt", 2)
-            jt "...Okay, don't make me cry on a fountain. That's so corny. I love you."
+            jt happy "...Okay, don't make me cry on a fountain. That's so corny. I love you."
         "\"Can't you use those doors to get ahead, though?\"":
             $ bump("bond_jt", -1)
-            jt "Wow. Yeah. I guess I could."
+            jt sad "Wow. Yeah. I guess I could."
             "They laugh, but it doesn't reach their eyes."
         "\"Maybe you should worry less about them and more about you.\"":
             $ bump("bond_jt", 1)
-            jt "Taking care of what I love first. Starting with me. Yeah. Yeah, okay."
+            jt happy "Taking care of what I love first. Starting with me. Yeah. Yeah, okay."
 
     play sound "audio/sfx/phone.ogg"
     if met_destiny:
@@ -219,8 +221,8 @@ label call_destiny:
         think "Strawberry picking with Destiny..."
         "\"I'd love to.\"":
             $ bump("love_destiny", 2)
-            de "...Oh. Okay. Wow. That's not how rejection therapy is supposed to go."
-            de "I'm not complaining."
+            de surprised "...Oh. Okay. Wow. That's not how rejection therapy is supposed to go."
+            de happy "I'm not complaining."
             scene bg campus with longdissolve
             show destiny neutral at right with dissolve
             "The farm smells like sun and dirt and sugar. Destiny eats more strawberries than she picks."
@@ -229,12 +231,12 @@ label call_destiny:
             show destiny glow at right
             "She marches over. Her silver marks flicker the whole way there."
             "She comes back with a crate."
-            de "Rejection therapy is not working. I keep winning."
+            de happy "Rejection therapy is not working. I keep winning."
             $ bump("love_destiny", 1)
         "\"Sorry, I can't.\"":
             $ destiny_rejected = True
-            de "See? That wasn't so bad. For me, I mean."
-            de "...It was a little bad. Thank you for doing that."
+            de happy "See? That wasn't so bad. For me, I mean."
+            de sad "...It was a little bad. Thank you for doing that."
             "Her voice sounds steadier than it did a second ago."
             $ bump("love_destiny", 1)
     jump chapter_four
